@@ -49,6 +49,7 @@ mod_dashboard_structure_ui <- function(id) {
     shinydashboard::dashboardBody(
       mod_manage_dashboard_body_ui("manage_dashboard_body")
     )
+    
   )
 }
 
@@ -279,7 +280,9 @@ mod_dashboard_structure_server <-
                          duration = 3,
                          type = "error")
       }
-      else if (paste0(input$new_db_name, ".db") %in% db_list(conn$directory)) {
+      
+      else if ((if (grepl("\\.(db|sqlite|sqlite3)$", input$new_db_name, ignore.case = TRUE)) input$new_db_name else paste0(input$new_db_name, ".db")) %in% db_list(conn$directory)) {
+        
         showNotification(ui =  "Database with this name already exists. Please specify another name.",
                          duration = 5,
                          type = "error")
