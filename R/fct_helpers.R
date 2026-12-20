@@ -7,15 +7,18 @@
 db_list <- function(directory = NULL) {
   if (is.null(directory))
     return(NULL)
-  return(list.files(path = directory, pattern = ".db$"))
+  return(list.files(path = directory, pattern = "\\.(db|sqlite|sqlite3)$", ignore.case = TRUE))
 }
 
-# Creates a new database
+# Creates a new database (preserves .db/.sqlite/.sqlite3 if provided, defaults to .db)
 create_db <- function(name = NULL, directory = NULL) {
-  db_name <- paste0(directory, name, ".db")
+  has_ext <- grepl("\\.(db|sqlite|sqlite3)$", name, ignore.case = TRUE)
+  db_file <- if (has_ext) name else paste0(name, ".db")
+  db_name <- file.path(directory, db_file)
   conn <- RSQLite::dbConnect(RSQLite::SQLite(), db_name)
   RSQLite::dbDisconnect(conn)
 }
+
 
 ## Functions for module dashboard_structure
 
